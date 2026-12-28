@@ -1,7 +1,7 @@
 // Met l'application (jamais les bilans) en réserve pour qu'elle s'ouvre sans réseau.
 // Changer VERSION à chaque modification d'un fichier de ce dossier.
-const VERSION = 'bilans-kine-9';
-const FICHIERS = ['./', 'app.js', 'db.js', 'trame.js', 'lexique.js', 'bilan-pdf.js', 'largeurs.js', 'logo.js', 'styles.css', 'manifest.webmanifest', 'icones/180.png', 'icones/192.png', 'icones/512.png'];
+const VERSION = 'bilans-kine-10';
+const FICHIERS = ['./', 'app.js', 'db.js', 'trame.js', 'lexique.js', 'bilan-pdf.js', 'largeurs.js', 'logo.js', 'entete.js', 'logo-cabinet.jpg', 'styles.css', 'manifest.webmanifest', 'icones/180.png', 'icones/192.png', 'icones/512.png'];
 self.addEventListener('install', e => e.waitUntil(caches.open(VERSION).then(c => c.addAll(FICHIERS.map(f => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(l => Promise.all(l.filter(n => n.startsWith('bilans-kine-') && n !== VERSION).map(n => caches.delete(n)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', e => {

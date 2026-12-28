@@ -3,6 +3,7 @@ import { TRAME, A_CLASSER, ranger, suite, ajouter } from './trame.js';
 import { propositions, corriger, manques } from './lexique.js';
 import { creerPDF, nomFichier } from './bilan-pdf.js';
 import { preparerLogo, apercu } from './logo.js';
+import { lireLogo, lireCabinet } from './entete.js';
 
 const $ = id => document.getElementById(id);
 // Tous les textes passent par des nœuds texte : rien de ce qui est dicté ne peut devenir du code.
@@ -116,7 +117,7 @@ async function ecranBilan(id) {
 
 // ---------- PDF ----------
 async function ecranPDF(b, garder) {
-  const cabinet = { ...await db.reglage('cabinet', {}), logo: await db.reglage('logo', null) };
+  const cabinet = { ...await lireCabinet(), logo: await lireLogo() };
   const vides = b.trame.filter(r => !(b.textes[r.id] || '').trim()), alertes = [];
   if (!b.patient.trim()) alertes.push('Le nom du patient est vide.');
   if (b.source.trim() && suite(b)?.trim() !== '') alertes.push('Une partie de la dictée n’est pas rangée dans les rubriques : elle ne sera pas dans le PDF.');
@@ -141,7 +142,7 @@ async function ecranPDF(b, garder) {
 
 // ---------- Réglages ----------
 async function ecranReglages() {
-  const cabinet = await db.reglage('cabinet', {});
+  const cabinet = await lireCabinet();
   let trame = structuredClone(await db.reglage('trame', TRAME));
   const gCab = tenter(() => db.regler('cabinet', { nom: nom.value.trim(), coordonnees: coord.value.trim() }));
   const nom = h('input', { type: 'text', value: cabinet.nom || '', onchange: gCab }), coord = h('textarea', { rows: 5, value: cabinet.coordonnees || '', onchange: gCab });
@@ -151,9 +152,9 @@ async function ecranReglages() {
     if (f) { await db.regler('logo', await preparerLogo(f)); await montrerLogo(); dire('Logo enregistré.'); }
   }) });
   const montrerLogo = async () => {
-    const logo = await db.reglage('logo', null);
+    const logo = await lireLogo();
     zoneLogo.replaceChildren(...logo ? [await apercu(logo)] : [], h('div', { className: 'ligne' }, h('button', { onclick: () => choisir.click() }, logo ? 'Changer le logo' : 'Ajouter mon logo'),
-      logo && h('button', { className: 'danger', onclick: tenter(async () => { await db.regler('logo', null); await montrerLogo(); }) }, 'Retirer le logo')));
+      logo && h('button', { className: 'danger', onclick: tenter(async () => { await db.regler('logo', false); await montrerLogo(); }) }, 'Retirer le logo')));
   };
   await montrerLogo();
   const liste = h('ul', { className: 'trame' });
